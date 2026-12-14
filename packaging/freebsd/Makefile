@@ -33,8 +33,8 @@ $(MANIFEST):
 		'version: $(VERSION)' \
 		'origin: devel/$(NAME)' \
 		'comment: Meson-based CLI' \
-		'www: https://github.com/lenik/zephyr' \
-		'maintainer: zephyr@bodz.net' \
+		'www: https://github.com/lenik/labelutils' \
+		'maintainer: labelutils@bodz.net' \
 		'prefix: /usr/local' \
 		'desc: Meson-based CLI package' \
 		> "$(MANIFEST)"

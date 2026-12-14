@@ -9,7 +9,7 @@
 # Prefers WiX 4 (`wix`), then WiX 3 (heat/candle/light).
 
 param(
-    [string]$Name = "zephyr",
+    [string]$Name = "labelutils",
     [string]$Version = "",
     [string]$SrcDir = ""
 )

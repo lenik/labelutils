@@ -9,7 +9,7 @@
 # Stages from ..\mingw\stage when present; otherwise meson install on Windows.
 
 param(
-    [string]$Name = "zephyr",
+    [string]$Name = "labelutils",
     [string]$Version = "",
     [string]$SrcDir = ""
 )
