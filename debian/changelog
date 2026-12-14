@@ -12,4 +12,8 @@ labelutils (0.1.0) unstable; urgency=medium
     RasterBackend (dpi, mm_to_dots, pack_1bit_rows, build_job).
   * preview: full-page PDF previews (prefix_N.pdf, dir/N.pdf, temp file).
 
+  * Align with the zephyr/python template: man/labelutils.adoc,
+    bash-completion stub, packaging/{rpm,arch,win32,macos,freebsd},
+    GitHub release CI scaffold, README-zh_CN.md, and meson look/man targets.
+
  -- Lenik (谢继雷) <lenik@bodz.net>  Mon, 14 Dec 2026 16:49:42 +0800

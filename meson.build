@@ -25,10 +25,12 @@ project_email = 'labelutils@bodz.net'
 project_year = 2026
 
 py = import('python').find_installation('python3')
+asciidoctor = find_program('asciidoctor', required: true)
 
 prefix = get_option('prefix')
 datadir = prefix / get_option('datadir')
-pkgdocdir = datadir / 'doc' / 'python3-labelutils'
+mandir = prefix / get_option('mandir')
+pkgdocdir = datadir / 'doc' / meson.project_name()
 
 install_subdir(
     'src/labelutils',
@@ -38,11 +40,37 @@ install_subdir(
 )
 
 install_data(
+    'completions/labelutils.bash',
+    install_dir: datadir / 'bash-completion' / 'completions',
+    rename: 'labelutils',
+)
+
+install_data(
     [
         'LICENSE',
         'README.md',
+        'README-zh_CN.md',
     ],
     install_dir: pkgdocdir,
+)
+
+custom_target(
+    'labelutils-man',
+    input: 'man/labelutils.adoc',
+    output: 'labelutils.1',
+    command: [
+        asciidoctor,
+        '-b', 'manpage',
+        '-a', 'project-version=' + meson.project_version(),
+        '-a', 'project-year=@0@'.format(project_year),
+        '-a', 'project-author=' + project_author,
+        '-a', 'project-email=' + project_email,
+        '-o', '@OUTPUT@',
+        '@INPUT@',
+    ],
+    build_by_default: true,
+    install: true,
+    install_dir: mandir / 'man1',
 )
 
 test(
@@ -51,5 +79,17 @@ test(
     args: ['-m', 'unittest', 'discover', '-s', (meson.project_source_root() / 'tests'), '-p', 'test_*.py'],
     env: [
         'PYTHONPATH=' + (meson.project_source_root() / 'src'),
+    ],
+    timeout: 120,
+)
+
+run_target(
+    'look',
+    command: [
+        find_program('zfr'),
+        'build',
+        '--look',
+        '-C', meson.project_source_root(),
+        '-b', meson.project_build_root(),
     ],
 )

@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# stub — align with debian/control and Meson install
+pkgname=labelutils
+pkgver=0.0.0
+pkgrel=1
+pkgdesc="Protocol-agnostic raster pipeline for label printers"
+arch=('any')
+url="https://github.com/lenik/labelutils"
+license=('AGPL-3.0-or-later')
+depends=('python' 'python-pillow')
+optdepends=(
+  'python-markdown: Markdown documents'
+  'python-pymdown-extensions: Markdown extensions'
+  'python-weasyprint: HTML/CSS to PDF'
+  'python-pymupdf: PDF rasterization'
+  'python-docx: DOCX conversion'
+)
+makedepends=('meson' 'ninja' 'asciidoctor' 'python-pillow')
+source=()
+sha256sums=()
+
+pkgver() {
+  cd "$startdir/../.."
+  zfr version 2>/dev/null | sed 's/^v//' || head -n1 VERSION
+}
+
+build() {
+  cd "$startdir/../.."
+  meson setup build-arch --prefix=/usr --buildtype=plain
+  meson compile -C build-arch
+}
+
+package() {
+  cd "$startdir/../.."
+  DESTDIR="$pkgdir" meson install -C build-arch
+}
