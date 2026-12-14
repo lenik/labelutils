@@ -1,0 +1,15 @@
+labelutils (0.1.0) unstable; urgency=medium
+
+  * Initial release: protocol-agnostic raster pipeline extracted from
+    xprinter-tools and aclas-tools.
+  * lengths: CSS lengths (mm/cm/in/pt/pc/px/em/%), MarginsMm shorthand,
+    min-fill / min-font-size floors.
+  * tone + dither: image-type presets, histogram waterline, classic and
+    modern kernels (blue-noise, Ostromoukhov, Zhou-Fang, structure).
+  * layout: auto orientation (square paper keeps native aspect),
+    scale/fit, fit-count min|normal|N tiling, render plans.
+  * raster/docconvert: images and txt/md/html/docx/pdf to page jobs via a
+    RasterBackend (dpi, mm_to_dots, pack_1bit_rows, build_job).
+  * preview: full-page PDF previews (prefix_N.pdf, dir/N.pdf, temp file).
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Mon, 14 Dec 2026 16:49:42 +0800

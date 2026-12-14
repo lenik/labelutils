@@ -1,0 +1,32 @@
+Source: labelutils
+Section: python
+Priority: optional
+Maintainer: Lenik (谢继雷) <labelutils@bodz.net>
+Build-Depends: debhelper-compat (= 13), dh-python, meson, ninja-build,
+               python3, python3-pil
+Standards-Version: 4.6.0
+Homepage: https://github.com/lenik/labelutils
+Rules-Requires-Root: no
+
+Package: python3-labelutils
+Architecture: all
+Depends:
+    python3,
+    python3-pil,
+    ${python3:Depends},
+    ${misc:Depends}
+Recommends:
+    python3-markdown,
+    python3-pymdownx,
+    weasyprint,
+    python3-pymupdf,
+    python3-docx
+Description: Protocol-agnostic raster pipeline for label printers
+ labelutils is a Python library shared by printer tools (xprinter-tools,
+ aclas-tools, ...). It turns images and documents (PDF, Markdown, text,
+ HTML, DOCX) into 1-bit page rasters: CSS-length margins and font floors,
+ orientation and fit-count tiling, tone presets with histogram waterlines,
+ modern dithering kernels and PDF previews.
+ .
+ Printer languages (TSPL, ESC/POS, ...) plug in through a small
+ RasterBackend protocol that packs bits and frames jobs.
