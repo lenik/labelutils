@@ -29,23 +29,7 @@ DEFAULT_BODY_FONT_ROLE: BodyFontRole = "sans"
 # temporary PDFs are deleted immediately, so embedding full faces beats
 # slow CJK subsetting — do not swap in lower-quality fallback faces for
 # speed.
-DEFAULT_FONT_SANS: tuple[str, ...] = (
-    "Noto Sans",
-    "DejaVu Sans",
-    "Liberation Sans",
-    "Segoe UI",
-    "Tahoma",
-    "Geneva",
-    "Verdana",
-    "sans-serif",
-    "Noto Sans CJK SC",
-    "Noto Sans CJK TC",
-    "Noto Sans CJK JP",
-    "Noto Sans CJK KR",
-    "Noto Sans CJK HK",
-)
-
-# Serif CJK: 霞鹜文楷 (LXGW WenKai) from Debian fonts-lxgw-wenkai, then others.
+# Sans CJK: 霞鹜文楷 (LXGW WenKai) from Debian fonts-lxgw-wenkai, then Noto.
 LXGW_WENKAI_TTF = "LXGWWenKai-Regular.ttf"
 LXGW_WENKAI_FAMILY = "LXGW WenKai"
 LXGW_WENKAI_FAMILY_ZH = "霞鹜文楷"
@@ -55,14 +39,32 @@ _LXGW_WENKAI_PATHS: tuple[Path, ...] = (
     Path("/usr/local/share/fonts/truetype/lxgw-wenkai") / LXGW_WENKAI_TTF,
 )
 
+DEFAULT_FONT_SANS: tuple[str, ...] = (
+    "Noto Sans",
+    "DejaVu Sans",
+    "Liberation Sans",
+    "Segoe UI",
+    "Tahoma",
+    "Geneva",
+    "Verdana",
+    "sans-serif",
+    LXGW_WENKAI_FAMILY,
+    LXGW_WENKAI_FAMILY_ZH,
+    "Noto Sans CJK SC",
+    "Noto Sans CJK TC",
+    "Noto Sans CJK JP",
+    "Noto Sans CJK KR",
+    "Noto Sans CJK HK",
+)
+
+# Serif CJK: Noto Serif SC (Debian fonts-noto-cjk → Noto Serif CJK SC).
 DEFAULT_FONT_SERIF: tuple[str, ...] = (
     "Noto Serif",
     "Liberation Serif",
     "Georgia",
     "Times New Roman",
     "Times",
-    LXGW_WENKAI_FAMILY,
-    LXGW_WENKAI_FAMILY_ZH,
+    "Noto Serif SC",
     "Noto Serif CJK SC",
     "Noto Serif CJK",
     "Songti SC",

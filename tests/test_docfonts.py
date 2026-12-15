@@ -17,14 +17,16 @@ class DocFontsTests(unittest.TestCase):
         self.assertEqual(
             fonts.sans, lu.format_font_stack(lu.DEFAULT_FONT_SANS)
         )
+        self.assertIn("LXGW WenKai", fonts.sans)
+        self.assertIn("霞鹜文楷", fonts.sans)
         self.assertIn("Noto Sans CJK SC", fonts.sans)
-        self.assertIn("LXGW WenKai", fonts.serif)
-        self.assertIn("霞鹜文楷", fonts.serif)
-        self.assertIn("Noto Serif CJK", fonts.serif)
+        self.assertIn("Noto Serif SC", fonts.serif)
+        self.assertIn("Noto Serif CJK SC", fonts.serif)
+        self.assertNotIn("LXGW WenKai", fonts.serif)
         self.assertIn("Fira Code", fonts.mono)
         self.assertEqual(fonts.family, "")
         self.assertEqual(fonts.size_pt, lu.DEFAULT_DOC_BODY_FONT_PT)
-        self.assertIn("Noto Sans CJK SC", fonts.body_stack())
+        self.assertIn("LXGW WenKai", fonts.body_stack())
         self.assertIn("Fira Code", fonts.mono_stack())
         # Reliable WeasyPrint faces first; no color-emoji (triggers Amiri).
         self.assertTrue(isinstance(lu.DEFAULT_FONT_SANS, tuple))
@@ -36,10 +38,14 @@ class DocFontsTests(unittest.TestCase):
         self.assertNotIn("迷你简平黑", fonts.sans)
         self.assertNotIn("Color Emoji", fonts.sans)
         self.assertNotIn("Color Emoji", fonts.serif)
-        # System 霞鹜文楷 ahead of Noto Serif CJK in the serif stack.
+        # Sans CJK: 霞鹜文楷 ahead of Noto Sans CJK; serif CJK: Noto Serif SC.
         self.assertLess(
-            fonts.serif.find("LXGW WenKai"),
-            fonts.serif.find("Noto Serif CJK"),
+            fonts.sans.find("LXGW WenKai"),
+            fonts.sans.find("Noto Sans CJK SC"),
+        )
+        self.assertLess(
+            fonts.serif.find("Noto Serif SC"),
+            fonts.serif.find("Noto Serif CJK SC"),
         )
 
     def test_lxgw_system_font_present(self) -> None:

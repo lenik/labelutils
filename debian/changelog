@@ -1,3 +1,10 @@
+labelutils (0.1.6) unstable; urgency=medium
+
+  * docfonts: LXGW WenKai (fonts-lxgw-wenkai) is sans CJK; serif CJK
+    uses Noto Serif SC / Noto Serif CJK SC.
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Tue, 15 Dec 2026 14:53:23 +0800
+
 labelutils (0.1.5) unstable; urgency=medium
 
   * docconvert: WeasyPrint html_to_pdf uses full_fonts=True — preview PDFs
