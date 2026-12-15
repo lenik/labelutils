@@ -620,10 +620,17 @@ def render_document_pages(
     if render_dpi < dpi:
         render_dpi = dpi
 
+    # Lay out WeasyPrint into the *printable* area (paper − margins). The
+    # margin ring is applied later when placing onto the physical page; if
+    # the PDF were full paper width, fit-width into a narrower box would
+    # spill into an empty overflow tile.
+    print_w = max(1.0, page_w - float(margins.left) - float(margins.right))
+    print_h = max(1.0, page_h - float(margins.top) - float(margins.bottom))
+
     # Scaled modes: one tall PDF page (no WeasyPrint pagination / in-label tiles).
     # scale=none keeps label-sized pages (one physical label per PDF page).
-    pdf_w = page_w
-    pdf_h = SINGLE_PAGE_HEIGHT_MM if scale_n != "none" else page_h
+    pdf_w = print_w
+    pdf_h = SINGLE_PAGE_HEIGHT_MM if scale_n != "none" else print_h
 
     with tempfile.TemporaryDirectory(prefix="labelutils-doc-") as td:
         work = Path(td)

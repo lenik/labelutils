@@ -168,12 +168,29 @@ class DocFonts:
     mono_size_pt: float = 9.0
     line_height: float = 1.35
 
+    @staticmethod
+    def _stack_css(value: str | Sequence[str] | None, default: Sequence[str]) -> str:
+        """Normalize a CLI/CSS stack (str or name tuple) to a CSS ``font-family``."""
+        if value is None:
+            return format_font_stack(default)
+        if isinstance(value, str):
+            text = value.strip()
+            return text or format_font_stack(default)
+        # Tuple/list of family names (e.g. DEFAULT_FONT_SANS passed by callers).
+        stacked = format_font_stack(value)
+        return stacked or format_font_stack(default)
+
     def clamp(self) -> "DocFonts":
+        family = self.family
+        if not isinstance(family, str):
+            family = format_font_stack(family) if family else ""
+        else:
+            family = family.strip()
         return DocFonts(
-            family=(self.family or "").strip(),
-            sans=(self.sans or "").strip() or format_font_stack(DEFAULT_FONT_SANS),
-            serif=(self.serif or "").strip() or format_font_stack(DEFAULT_FONT_SERIF),
-            mono=(self.mono or "").strip() or format_font_stack(DEFAULT_FONT_MONO),
+            family=family,
+            sans=self._stack_css(self.sans, DEFAULT_FONT_SANS),
+            serif=self._stack_css(self.serif, DEFAULT_FONT_SERIF),
+            mono=self._stack_css(self.mono, DEFAULT_FONT_MONO),
             size_pt=max(1.0, float(self.size_pt)),
             mono_size_pt=max(1.0, float(self.mono_size_pt)),
             line_height=max(1.0, float(self.line_height)),

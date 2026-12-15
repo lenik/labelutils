@@ -1,3 +1,12 @@
+labelutils (0.1.2) unstable; urgency=medium
+
+  * docfonts: DocFonts.clamp() accepts name tuples (DEFAULT_FONT_*) as
+    well as CSS strings — avoids AttributeError on .strip().
+  * docconvert: lay out docs into printable area (paper − margins) so
+    fit-width does not spill an empty overflow tile.
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Tue, 15 Dec 2026 12:30:55 +0800
+
 labelutils (0.1.1) unstable; urgency=medium
 
   * docfonts: drop color-emoji faces from default stacks (WeasyPrint was

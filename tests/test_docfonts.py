@@ -63,6 +63,18 @@ class DocFontsTests(unittest.TestCase):
         self.assertEqual(fonts.size_pt, 1.0)
         self.assertEqual(fonts.line_height, 1.0)
 
+    def test_clamp_accepts_name_tuples(self) -> None:
+        """Callers may pass DEFAULT_FONT_* tuples (pre-format_font_stack)."""
+        fonts = lu.DocFonts(
+            sans=lu.DEFAULT_FONT_SANS,
+            serif=lu.DEFAULT_FONT_SERIF,
+            mono=lu.DEFAULT_FONT_MONO,
+        ).clamp()
+        self.assertEqual(fonts.sans, lu.format_font_stack(lu.DEFAULT_FONT_SANS))
+        self.assertEqual(fonts.serif, lu.format_font_stack(lu.DEFAULT_FONT_SERIF))
+        self.assertEqual(fonts.mono, lu.format_font_stack(lu.DEFAULT_FONT_MONO))
+        self.assertIsInstance(fonts.sans, str)
+
     def test_family_appended_as_fallback(self) -> None:
         fonts = lu.DocFonts(
             family="Last Resort",
