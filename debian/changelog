@@ -1,3 +1,11 @@
+labelutils (0.1.4) unstable; urgency=medium
+
+  * Meson configure_file substitutes @VERSION@ into labelutils/_version.py;
+    install .dist-info from a built wheel (pyproject.toml / packaging/pypi).
+  * packaging: pyproject.toml + packaging/pypi for PyPI wheels/sdists.
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Tue, 15 Dec 2026 13:20:00 +0800
+
 labelutils (0.1.3) unstable; urgency=medium
 
   * raster/docconvert: continuous (infinite-length) stock + fit-width|

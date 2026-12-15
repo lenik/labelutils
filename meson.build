@@ -3,12 +3,15 @@ project(
     version: run_command(
         'sh',
         '-c', '''
-        v=$(
-            command -v zfr >/dev/null 2>&1 && zfr version 2>/dev/null || true
-        )
-        if [ -z "$v" ] && [ -f VERSION ]; then
+        # Prefer VERSION (synced from debian/changelog) so open stanzas
+        # feed configure_file @VERSION@ before the matching tag exists.
+        v=
+        if [ -f VERSION ]; then
             v=$(head -n1 VERSION | tr -d '\r')
             v=${v#v}
+        fi
+        if [ -z "$v" ]; then
+            v=$(command -v zfr >/dev/null 2>&1 && zfr version -c 2>/dev/null || true)
         fi
         if [ -z "$v" ]; then
             v="0.0.0" # FIXED TO 0.0.0, DO NOT MODIFY
@@ -32,11 +35,55 @@ datadir = prefix / get_option('datadir')
 mandir = prefix / get_option('mandir')
 pkgdocdir = datadir / 'doc' / meson.project_name()
 
+version_cfg = configuration_data()
+version_cfg.set('VERSION', meson.project_version())
+
+labelutils_version_py = configure_file(
+    input: 'src/labelutils/_version.py.in',
+    output: 'labelutils_version.py',
+    configuration: version_cfg,
+)
+
 install_subdir(
     'src/labelutils',
     install_dir: py.get_install_dir(),
     exclude_directories: ['__pycache__'],
-    exclude_files: ['*.pyc'],
+    exclude_files: ['*.pyc', '_version.py', '_version.py.in'],
+)
+
+# Meson-substituted version module.
+install_data(
+    labelutils_version_py,
+    install_dir: py.get_install_dir() / 'labelutils',
+    rename: '_version.py',
+)
+
+# .dist-info from a real wheel (pyproject.toml → python -m build).
+meson.add_install_script(
+    py.full_path(),
+    meson.project_source_root() / 'packaging' / 'pypi' / 'install_dist_info.py',
+    meson.project_source_root(),
+    py.get_install_dir(),
+    meson.project_name(),
+    meson.project_version(),
+)
+
+# Overlay configured _version.py into build/labelutils for unit tests.
+labelutils_build = custom_target(
+    'labelutils-builddir',
+    input: [labelutils_version_py],
+    output: 'labelutils.stamp',
+    command: [
+        'sh',
+        '-c',
+        'rm -rf "$2/labelutils" && cp -a "$1" "$2/labelutils" && cp -f "$3" "$2/labelutils/_version.py" && touch "$4"',
+        'sh',
+        meson.project_source_root() / 'src' / 'labelutils',
+        meson.project_build_root(),
+        labelutils_version_py,
+        '@OUTPUT@',
+    ],
+    build_by_default: true,
 )
 
 install_data(
@@ -78,8 +125,12 @@ test(
     py,
     args: ['-m', 'unittest', 'discover', '-s', (meson.project_source_root() / 'tests'), '-p', 'test_*.py'],
     env: [
-        'PYTHONPATH=' + (meson.project_source_root() / 'src'),
+        'PYTHONPATH='
+        + meson.project_build_root()
+        + ':'
+        + (meson.project_source_root() / 'src'),
     ],
+    depends: [labelutils_build],
     timeout: 120,
 )
 

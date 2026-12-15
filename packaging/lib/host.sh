@@ -231,6 +231,10 @@ can_local() {
         rpm)
             command -v rpmbuild >/dev/null 2>&1
             ;;
+        pypi)
+            command -v python3 >/dev/null 2>&1 \
+                && /usr/bin/python3 -c 'import build' >/dev/null 2>&1
+            ;;
         win32)
             can_local mingw || can_local innosetup || can_local wix
             ;;
