@@ -1,3 +1,10 @@
+labelutils (0.1.9) UNRELEASED; urgency=medium
+
+  * docconvert: indent GFM task lists under headings (ul.task-list
+    margin-left; WeasyPrint ignored padding with absolute checkboxes).
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Tue, 15 Dec 2026 23:50:00 +0800
+
 labelutils (0.1.8) unstable; urgency=medium
 
   * docconvert: continuous + fit-width|fit-height places the content strip

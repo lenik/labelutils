@@ -138,9 +138,12 @@ def _html_wrap(
     # Avoid intra-element breaks when packing onto a single tall page.
     break_css = "h1,h2,h3,h4,p,pre,table,ul,ol,li{page-break-inside:avoid;}"
     # GFM task lists (pymdownx.tasklist + custom_checkbox) — thermal □ / ☑.
+    # Use margin-left on the ul (not only padding): WeasyPrint + absolute
+    # checkbox otherwise keeps the box flush with the heading.
     todo_css = (
-        "ul.task-list,ol.task-list{list-style:none;margin:0.2em 0;padding-left:0;}"
-        "li.task-list-item{list-style:none;margin:0.18em 0;padding-left:1.6em;"
+        "ul.task-list,ol.task-list{list-style:none;"
+        "margin:0.25em 0 0.25em 1.6em;padding-left:0;}"
+        "li.task-list-item{list-style:none;margin:0.18em 0;padding-left:1.55em;"
         "position:relative;}"
         "li.task-list-item label.task-list-control{"
         "position:absolute;left:0;top:0.05em;display:inline-block;"
