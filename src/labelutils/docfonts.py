@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterable, Literal, Sequence
+from typing import Iterable, Literal, Sequence, Union
 
 from .lengths import DEFAULT_DOC_BODY_FONT_PT
 
@@ -15,6 +15,84 @@ from .lengths import DEFAULT_DOC_BODY_FONT_PT
 BodyFontRole = Literal["sans", "serif", "mono"]
 BODY_FONT_ROLES: tuple[BodyFontRole, ...] = ("sans", "serif", "mono")
 DEFAULT_BODY_FONT_ROLE: BodyFontRole = "sans"
+
+# CSS ``font-weight`` default (Regular / 400).
+DEFAULT_FONT_WEIGHT = "400"
+
+# Named weights → CSS numeric (OpenType / CSS Fonts Level 4 common aliases).
+_FONT_WEIGHT_NAMES: dict[str, int] = {
+    "thin": 100,
+    "hairline": 100,
+    "extralight": 200,
+    "ultralight": 200,
+    "extra-light": 200,
+    "ultra-light": 200,
+    "light": 300,
+    "regular": 400,
+    "normal": 400,
+    "book": 400,
+    "roman": 400,
+    "medium": 500,
+    "semibold": 600,
+    "semi-bold": 600,
+    "demibold": 600,
+    "demi-bold": 600,
+    "demi": 600,
+    "bold": 700,
+    "extrabold": 800,
+    "extra-bold": 800,
+    "ultrabold": 800,
+    "ultra-bold": 800,
+    "black": 900,
+    "heavy": 900,
+}
+
+
+def parse_font_weight(
+    text: Union[str, int, float, None],
+    *,
+    default: str = DEFAULT_FONT_WEIGHT,
+) -> str:
+    """Parse ``--font-weight`` to a CSS ``font-weight`` token.
+
+    Accepts CSS keywords (``light``, ``regular``, ``bold``, …) and integers
+    in ``1..1000`` (``200``, ``400``, ``600``, …). Matching is done by the
+    renderer (WeasyPrint + fontconfig): labelutils only emits the CSS value;
+    the installed family must provide that face (or the engine may synthesize).
+    """
+    if text is None:
+        return default
+    if isinstance(text, bool):
+        return default
+    if isinstance(text, (int, float)):
+        n = int(round(float(text)))
+        if not 1 <= n <= 1000:
+            raise ValueError(f"font-weight must be in 1..1000, got {n}")
+        return str(n)
+    raw = str(text).strip()
+    if not raw:
+        return default
+    key = raw.lower().replace("_", "-")
+    key_nospace = key.replace(" ", "")
+    key_compact = key_nospace.replace("-", "")
+    if key_nospace in _FONT_WEIGHT_NAMES:
+        return str(_FONT_WEIGHT_NAMES[key_nospace])
+    compact_map = {k.replace("-", ""): v for k, v in _FONT_WEIGHT_NAMES.items()}
+    if key_compact in compact_map:
+        return str(compact_map[key_compact])
+    if key_nospace.isdigit() or (
+        len(key_nospace) > 1
+        and key_nospace[0] in "+-"
+        and key_nospace[1:].isdigit()
+    ):
+        n = int(key_nospace)
+        if not 1 <= n <= 1000:
+            raise ValueError(f"font-weight must be in 1..1000, got {n}")
+        return str(n)
+    raise ValueError(
+        f"unknown font-weight {text!r} "
+        "(use light/regular/bold/… or 100..900)"
+    )
 
 
 # Latin + CJK family names (joined to CSS at use site via format_font_stack).
@@ -209,6 +287,8 @@ class DocFonts:
     * ``serif`` — serif stack (``--font-serif``); also blockquote / ``.serif``
     * ``mono`` — mono stack (``--font-mono``); also ``pre`` / ``code``
     * ``family`` — optional fallback appended to all three (``--font-family``)
+    * ``weight`` — CSS ``font-weight`` (``--font-weight``; default ``400``)
+    * ``size_pt`` — body ``font-size`` in points (``--font-size``)
     """
 
     family: str = DEFAULT_FONT_FAMILY
@@ -216,6 +296,7 @@ class DocFonts:
     serif: str = field(default_factory=_default_serif_css)
     mono: str = field(default_factory=_default_mono_css)
     body: BodyFontRole = DEFAULT_BODY_FONT_ROLE
+    weight: str = DEFAULT_FONT_WEIGHT
     size_pt: float = DEFAULT_DOC_BODY_FONT_PT
     mono_size_pt: float = 9.0
     line_height: float = 1.35
@@ -245,12 +326,17 @@ class DocFonts:
             family = format_font_stack(family) if family else ""
         else:
             family = family.strip()
+        try:
+            weight = parse_font_weight(self.weight)
+        except ValueError:
+            weight = DEFAULT_FONT_WEIGHT
         return DocFonts(
             family=family,
             sans=self._stack_css(self.sans, DEFAULT_FONT_SANS),
             serif=self._stack_css(self.serif, DEFAULT_FONT_SERIF),
             mono=self._stack_css(self.mono, DEFAULT_FONT_MONO),
             body=self._body_role(self.body),
+            weight=weight,
             size_pt=max(1.0, float(self.size_pt)),
             mono_size_pt=max(1.0, float(self.mono_size_pt)),
             line_height=max(1.0, float(self.line_height)),

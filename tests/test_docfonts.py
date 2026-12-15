@@ -117,6 +117,26 @@ class DocFontsTests(unittest.TestCase):
         self.assertEqual(fonts.serif_stack(), "'Foo Serif', 'Last Resort'")
         self.assertEqual(fonts.mono_stack(), "'Foo Mono', 'Last Resort'")
 
+    def test_parse_font_weight(self) -> None:
+        self.assertEqual(lu.parse_font_weight(None), "400")
+        self.assertEqual(lu.parse_font_weight("light"), "300")
+        self.assertEqual(lu.parse_font_weight("Regular"), "400")
+        self.assertEqual(lu.parse_font_weight("bold"), "700")
+        self.assertEqual(lu.parse_font_weight("semi-bold"), "600")
+        self.assertEqual(lu.parse_font_weight(200), "200")
+        self.assertEqual(lu.parse_font_weight("600"), "600")
+        with self.assertRaises(ValueError):
+            lu.parse_font_weight("huge")
+        with self.assertRaises(ValueError):
+            lu.parse_font_weight(0)
+        fonts = lu.DocFonts(weight="Light").clamp()
+        self.assertEqual(fonts.weight, "300")
+        html = docconvert._html_wrap(
+            "<p>x</p>",
+            fonts=lu.DocFonts(weight="bold").clamp(),
+        )
+        self.assertIn("font-weight:700;", html)
+
     def test_body_role_selects_stack(self) -> None:
         base = dict(sans="Foo Sans", serif="Foo Serif", mono="Foo Mono")
         self.assertEqual(

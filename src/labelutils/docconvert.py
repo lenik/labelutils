@@ -169,6 +169,7 @@ def _html_wrap(
         # Left-align + normal tracking: narrow thermal labels look awful with
         # justify / loose word-spacing (and with broken font fallbacks).
         f"body{{font-family:{fnt.body_stack()};font-size:{body_pt:g}pt;"
+        f"font-weight:{fnt.weight};"
         f"line-height:{fnt.line_height:g};color:#000;"
         # Plain string (not f-string): a single `}` closes the CSS rule.
         "text-align:left;word-spacing:normal;letter-spacing:normal;}"
@@ -176,9 +177,9 @@ def _html_wrap(
         f"font-size:{fnt.mono_size_pt:g}pt;}}"
         f"blockquote,.serif{{font-family:{fnt.serif_stack()};}}"
         "img{max-width:100%;}"
-        # Headings: size hierarchy only. With full_fonts=True, font-weight:bold
-        # pulls a second Noto CJK face from the OTC (~+15MB / seconds).
-        f"h1,h2,h3,h4{{text-align:left;font-weight:normal;}}"
+        # Headings: size hierarchy only (same weight as body). Avoid forcing
+        # bold here — with full_fonts=True an extra CJK Bold OTC face is costly.
+        f"h1,h2,h3,h4{{text-align:left;font-weight:{fnt.weight};}}"
         f"h1{{font-size:{h1_pt:g}pt;margin:0.35em 0 0.2em;}}"
         f"h2{{font-size:{h2_pt:g}pt;margin:0.3em 0 0.15em;}}"
         f"h3{{font-size:{h3_pt:g}pt;margin:0.25em 0 0.1em;}}"

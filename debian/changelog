@@ -1,3 +1,10 @@
+labelutils (0.1.7) unstable; urgency=medium
+
+  * docfonts: DocFonts.weight + parse_font_weight (light/regular/bold or
+    100..900); emit CSS font-weight in docconvert.
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Tue, 15 Dec 2026 15:21:33 +0800
+
 labelutils (0.1.6) unstable; urgency=medium
 
   * docfonts: LXGW WenKai (fonts-lxgw-wenkai) is sans CJK; serif CJK
