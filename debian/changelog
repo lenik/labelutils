@@ -1,3 +1,11 @@
+labelutils (0.1.3) unstable; urgency=medium
+
+  * raster/docconvert: continuous (infinite-length) stock + fit-width|
+    fit-height stays one content-sized strip; do not let fit-count=min
+    invent multi-column tiles on the tall virtual layout page.
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Tue, 15 Dec 2026 12:40:00 +0800
+
 labelutils (0.1.2) unstable; urgency=medium
 
   * docfonts: DocFonts.clamp() accepts name tuples (DEFAULT_FONT_*) as

@@ -24,6 +24,17 @@ class PageGeometry(Protocol):
     def height_mm(self) -> float: ...
 
 
+def is_continuous_geo(geo: object) -> bool:
+    """True for unfixed-length / infinite-roll stock (``geo.continuous``).
+
+    Callers may use a tall virtual ``height_mm`` for layout only; emit paths
+    size the strip to content. Continuous + ``fit-width`` must stay one
+    page — ``resolve_fit_count`` on a very tall page can otherwise treat
+    square/wide content as needing multiple *width* tiles.
+    """
+    return bool(getattr(geo, "continuous", False))
+
+
 @runtime_checkable
 class RasterBackend(Protocol):
     """Printer-language backend: dot pitch, 1-bit packing and job framing.

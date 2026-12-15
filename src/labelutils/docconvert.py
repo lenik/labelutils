@@ -15,7 +15,7 @@ from typing import Any, Optional, Sequence, Union
 from PIL import Image
 
 from .docfonts import DocFonts
-from .geometry import PageGeometry, RasterBackend, page_box_dots
+from .geometry import PageGeometry, RasterBackend, is_continuous_geo, page_box_dots
 from .lengths import DEFAULT_MIN_FILL, DEFAULT_MIN_FONT_PT, MarginsMm, min_scale_for_font
 from .names import DitherName, FitCountArg, FitMode, OrientationName, ScaleName
 from .layout import (
@@ -672,16 +672,21 @@ def render_document_pages(
         )
         paper_pages = _to_paper(src_pages)
         stitched = trim_whitespace(stitch_vertical(paper_pages))
-        c = resolve_fit_count(
-            stitched.size[0],
-            stitched.size[1],
-            box_w,
-            box_h,
-            mode=fc_mode,
-            min_fill=min_fill,
-            scale_up=allow_upscale,
-            min_scale=min_scale,
-        )
+        # Continuous roll: one strip scaled to width (or height); do not
+        # invent multi-column tiles on the tall virtual layout page.
+        if is_continuous_geo(geo) and not isinstance(fc_mode, int):
+            c = 1
+        else:
+            c = resolve_fit_count(
+                stitched.size[0],
+                stitched.size[1],
+                box_w,
+                box_h,
+                mode=fc_mode,
+                min_fill=min_fill,
+                scale_up=allow_upscale,
+                min_scale=min_scale,
+            )
         tiles, factor, _grid = layout_for_fit_count(
             stitched,
             box_w,

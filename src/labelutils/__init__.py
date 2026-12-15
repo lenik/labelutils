@@ -60,6 +60,7 @@ from .dither import (
     dither_image,
 )
 from .geometry import (
+    is_continuous_geo,
     page_box_dots,
     PageGeometry,
     RasterBackend,
@@ -166,6 +167,7 @@ __all__ = [
     "dither_image",
     "PageGeometry",
     "RasterBackend",
+    "is_continuous_geo",
     "page_box_dots",
     "ImageRenderPlan",
     "default_orientation",

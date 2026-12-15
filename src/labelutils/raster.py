@@ -12,7 +12,7 @@ from PIL import Image, ImageOps
 
 from ._pilcompat import _RESAMPLE_LANCZOS
 from .dither import _dither_gray
-from .geometry import PageGeometry, RasterBackend, page_box_dots
+from .geometry import PageGeometry, RasterBackend, is_continuous_geo, page_box_dots
 from .layout import (
     ImageRenderPlan,
     _maybe_rotate_for_orientation,
@@ -271,6 +271,35 @@ def render_images(
             _pw, _ph, ml, mt, mr, mb, box_w, box_h = page_box_dots(
                 geo, margins, backend=backend, dpi=dpi
             )
+            # Continuous / infinite-length stock: fit-width|fit-height → one
+            # content-sized strip (no mid-pagination). Skipping resolve_fit_count
+            # avoids multi-column tiles: on a tall virtual page, square/wide
+            # content looks "wide" and min would yield C>1.
+            if (
+                is_continuous_geo(geo)
+                and scale_n in ("fit-width", "fit-height")
+                and not isinstance(fc_mode, int)
+            ):
+                mono, plan = place_raster(
+                    img,
+                    geo,
+                    backend=backend,
+                    path=str(path),
+                    orientation=orient,
+                    dither=dither,
+                    margins=margins,
+                    threshold=threshold,
+                    dpi=dpi,
+                    copies=copies,
+                    scale=scale_n,
+                    fit=fit_n,
+                    scale_up=scale_up,
+                    adjust=adjust,
+                    apply_orientation=False,
+                    auto_waterline=auto_waterline,
+                )
+                jobs.append((backend.build_job(mono, geo, plan, post=post), plan))
+                continue
             c = resolve_fit_count(
                 img.size[0],
                 img.size[1],
