@@ -147,12 +147,16 @@ def parse_length_pt(
     return length_to_pt(value, unit, font_pt=font_pt)
 
 
+# Default CSS margin for label docs/images when tools omit ``-m``/``--margin``.
+DEFAULT_MARGIN_MM = 1.0
+
+
 @dataclass
 class MarginsMm:
-    left: float = 0.0
-    top: float = 0.0
-    right: float = 0.0
-    bottom: float = 0.0
+    left: float = DEFAULT_MARGIN_MM
+    top: float = DEFAULT_MARGIN_MM
+    right: float = DEFAULT_MARGIN_MM
+    bottom: float = DEFAULT_MARGIN_MM
 
     @classmethod
     def parse(
@@ -166,8 +170,10 @@ class MarginsMm:
     ) -> "MarginsMm":
         """Parse CSS margin shorthand ``T[,R[,B[,L]]]`` (default unit mm).
 
-        1 value → all sides; 2 → T/B, L/R; 3 → T, L/R, B; 4 → T, R, B, L.
-        *uniform* is a deprecated alias for a single bare millimetre value.
+        Used by label-tool ``-m``/``--margin``. Omit / empty → all sides
+        :data:`DEFAULT_MARGIN_MM` (1 mm). 1 value → all sides; 2 → T/B, L/R;
+        3 → T, L/R, B; 4 → T, R, B, L. *uniform* is a deprecated alias for a
+        single bare millimetre value.
         """
         if uniform is not None and text:
             raise ValueError("use either --margin or --margins, not both")

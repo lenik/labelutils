@@ -1,3 +1,19 @@
+labelutils (0.1.8) unstable; urgency=medium
+
+  * docconvert: continuous + fit-width|fit-height places the content strip
+    directly (match render_images); skip layout_for_fit_count pad to the
+    tall virtual page — trim_whitespace on ~40k-px tiles made short MD
+    labels take many seconds.
+  * docfonts: put LXGW WenKai / Noto Sans CJK before generic sans-serif so
+    fontconfig does not pick a huge OTC first.
+  * lengths: MarginsMm default is 1 mm on all sides (DEFAULT_MARGIN_MM);
+    omit -m/--margin in label tools to use it.
+  * Doc/CLI convention: body face short option is -M/--monospace; -m/--
+    margin is the CSS margin shorthand on label tools
+    (MarginsMm.parse).
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Tue, 15 Dec 2026 22:10:00 +0800
+
 labelutils (0.1.7) unstable; urgency=medium
 
   * docfonts: DocFonts.weight + parse_font_weight (light/regular/bold or

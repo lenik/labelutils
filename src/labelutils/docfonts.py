@@ -11,7 +11,7 @@ from typing import Iterable, Literal, Sequence, Union
 
 from .lengths import DEFAULT_DOC_BODY_FONT_PT
 
-# Which stack feeds the document body (``--sans`` / ``-T/--serif`` / ``-m/--monospace``).
+# Which stack feeds the document body (``--sans`` / ``-T/--serif`` / ``-M/--monospace``).
 BodyFontRole = Literal["sans", "serif", "mono"]
 BODY_FONT_ROLES: tuple[BodyFontRole, ...] = ("sans", "serif", "mono")
 DEFAULT_BODY_FONT_ROLE: BodyFontRole = "sans"
@@ -125,7 +125,8 @@ DEFAULT_FONT_SANS: tuple[str, ...] = (
     "Tahoma",
     "Geneva",
     "Verdana",
-    "sans-serif",
+    # Named CJK faces before the generic: fontconfig's sans-serif often
+    # resolves to a huge Noto Sans CJK OTC and never reaches LXGW.
     LXGW_WENKAI_FAMILY,
     LXGW_WENKAI_FAMILY_ZH,
     "Noto Sans CJK SC",
@@ -133,6 +134,7 @@ DEFAULT_FONT_SANS: tuple[str, ...] = (
     "Noto Sans CJK JP",
     "Noto Sans CJK KR",
     "Noto Sans CJK HK",
+    "sans-serif",
 )
 
 # Serif CJK: Noto Serif SC (Debian fonts-noto-cjk → Noto Serif CJK SC).
@@ -282,7 +284,7 @@ class DocFonts:
     """CSS fonts for docs that do not carry their own typeface settings.
 
     * ``body`` — which stack feeds the document body
-      (``--sans`` / ``-T/--serif`` / ``-m/--monospace``; default ``sans``)
+      (``--sans`` / ``-T/--serif`` / ``-M/--monospace``; default ``sans``)
     * ``sans`` — sans stack (``--font-sans``); empty ⇒ :data:`DEFAULT_FONT_SANS`
     * ``serif`` — serif stack (``--font-serif``); also blockquote / ``.serif``
     * ``mono`` — mono stack (``--font-mono``); also ``pre`` / ``code``

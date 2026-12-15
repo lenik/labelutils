@@ -697,21 +697,45 @@ def render_document_pages(
         )
         paper_pages = _to_paper(src_pages)
         stitched = trim_whitespace(stitch_vertical(paper_pages))
-        # Continuous roll: one strip scaled to width (or height); do not
-        # invent multi-column tiles on the tall virtual layout page.
+        # Continuous roll: place the content strip (same as render_images).
+        # Do NOT call layout_for_fit_count with the tall virtual box_h — that
+        # pads to ~5000 mm, and trim_whitespace on a 40k-px bitmap dominates
+        # wall time for short Markdown labels.
         if is_continuous_geo(geo) and not isinstance(fc_mode, int):
-            c = 1
-        else:
-            c = resolve_fit_count(
-                stitched.size[0],
-                stitched.size[1],
-                box_w,
-                box_h,
-                mode=fc_mode,
-                min_fill=min_fill,
+            mono, plan = place_raster(
+                stitched,
+                geo,
+                backend=backend,
+                path=str(path),
+                orientation=paper_orient,
+                dither=dither,
+                margins=margins,
+                threshold=threshold,
+                dpi=dpi,
+                copies=copies,
+                scale=scale_n,
+                fit=fit_n,
                 scale_up=allow_upscale,
-                min_scale=min_scale,
+                adjust=adjust,
+                page_index=1,
+                page_count=1,
+                apply_orientation=False,
+                apply_tone=True,
             )
+            plan.scale = scale_n
+            plan.fit = fit_n
+            jobs.append((backend.build_job(mono, geo, plan, post=post), plan))
+            return jobs
+        c = resolve_fit_count(
+            stitched.size[0],
+            stitched.size[1],
+            box_w,
+            box_h,
+            mode=fc_mode,
+            min_fill=min_fill,
+            scale_up=allow_upscale,
+            min_scale=min_scale,
+        )
         tiles, factor, _grid = layout_for_fit_count(
             stitched,
             box_w,

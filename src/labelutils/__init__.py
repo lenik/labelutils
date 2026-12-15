@@ -28,6 +28,7 @@ from .names import (
 )
 from .lengths import (
     DEFAULT_DOC_BODY_FONT_PT,
+    DEFAULT_MARGIN_MM,
     DEFAULT_MIN_FILL,
     DEFAULT_MIN_FONT_PT,
     length_to_mm,
@@ -147,6 +148,7 @@ __all__ = [
     "CHANNEL_NAMES",
     "IMAGE_TYPE_NAMES",
     "IMAGE_TYPE_ALIASES",
+    "DEFAULT_MARGIN_MM",
     "DEFAULT_MIN_FILL",
     "DEFAULT_DOC_BODY_FONT_PT",
     "DEFAULT_MIN_FONT_PT",

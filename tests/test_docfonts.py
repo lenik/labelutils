@@ -38,10 +38,15 @@ class DocFontsTests(unittest.TestCase):
         self.assertNotIn("迷你简平黑", fonts.sans)
         self.assertNotIn("Color Emoji", fonts.sans)
         self.assertNotIn("Color Emoji", fonts.serif)
-        # Sans CJK: 霞鹜文楷 ahead of Noto Sans CJK; serif CJK: Noto Serif SC.
+        # Sans CJK: 霞鹜文楷 ahead of Noto Sans CJK and before generic
+        # sans-serif (fontconfig OTC); serif CJK: Noto Serif SC.
         self.assertLess(
             fonts.sans.find("LXGW WenKai"),
             fonts.sans.find("Noto Sans CJK SC"),
+        )
+        self.assertLess(
+            fonts.sans.find("LXGW WenKai"),
+            fonts.sans.find("sans-serif"),
         )
         self.assertLess(
             fonts.serif.find("Noto Serif SC"),

@@ -44,5 +44,14 @@ class DocMarginTests(unittest.TestCase):
         self.assertLessEqual(plan.image_w_px, backend.mm_to_dots(56) + 2)
 
 
+
+    def test_default_margin_is_one_mm(self) -> None:
+        m = lu.MarginsMm()
+        self.assertEqual(m.left, lu.DEFAULT_MARGIN_MM)
+        self.assertEqual(m.top, 1.0)
+        self.assertEqual(lu.MarginsMm.parse(None).bottom, 1.0)
+        self.assertEqual(lu.MarginsMm.parse("").right, 1.0)
+
+
 if __name__ == "__main__":
     unittest.main()
