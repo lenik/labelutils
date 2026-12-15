@@ -20,7 +20,7 @@ languages plug in through a small backend protocol.
 | `layout`     | orientation, scale/fit, fit-count tiling, `ImageRenderPlan`  |
 | `raster`     | `place_raster`, `prepare_image`, `render_images`             |
 | `docconvert` | txt/md/html/docx/pdf → page jobs (`render_document_pages`)   |
-| `docfonts`   | `DocFonts` sans/serif/mono stacks with CJK fallbacks         |
+| `docfonts`   | `DocFonts` sans/serif/mono stacks + body role (sans/serif/mono) |
 | `preview`    | full-page PDF previews                                       |
 
 ## Backends

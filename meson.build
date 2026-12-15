@@ -101,6 +101,22 @@ install_data(
     install_dir: pkgdocdir,
 )
 
+# Bundled preview fonts (霞鹜文楷 / LXGW WenKai) — also under share for non-Python tools.
+install_data(
+    [
+        'assets/LXGWWenKai-Regular.ttf',
+        'assets/OFL-LXGWWenKai.txt',
+    ],
+    install_dir: py.get_install_dir() / 'labelutils' / 'assets',
+)
+install_data(
+    [
+        'assets/LXGWWenKai-Regular.ttf',
+        'assets/OFL-LXGWWenKai.txt',
+    ],
+    install_dir: datadir / 'labelutils' / 'fonts',
+)
+
 custom_target(
     'labelutils-man',
     input: 'man/labelutils.adoc',

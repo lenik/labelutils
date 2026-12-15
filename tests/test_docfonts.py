@@ -18,6 +18,8 @@ class DocFontsTests(unittest.TestCase):
             fonts.sans, lu.format_font_stack(lu.DEFAULT_FONT_SANS)
         )
         self.assertIn("Noto Sans CJK SC", fonts.sans)
+        self.assertIn("LXGW WenKai", fonts.serif)
+        self.assertIn("霞鹜文楷", fonts.serif)
         self.assertIn("Noto Serif CJK", fonts.serif)
         self.assertIn("Fira Code", fonts.mono)
         self.assertEqual(fonts.family, "")
@@ -29,8 +31,24 @@ class DocFontsTests(unittest.TestCase):
         self.assertEqual(lu.DEFAULT_FONT_SANS[0], "Noto Sans")
         self.assertTrue(fonts.sans.strip().startswith("'Noto Sans'"))
         self.assertLess(fonts.sans.find("Noto Sans"), fonts.sans.find("Segoe UI"))
+        # Quality CJK faces — do not prefer low-quality substitutes for speed.
+        self.assertNotIn("Droid Sans Fallback", fonts.sans)
+        self.assertNotIn("迷你简平黑", fonts.sans)
         self.assertNotIn("Color Emoji", fonts.sans)
         self.assertNotIn("Color Emoji", fonts.serif)
+        # Bundled 霞鹜文楷 ahead of Noto Serif CJK in the serif stack.
+        self.assertLess(
+            fonts.serif.find("LXGW WenKai"),
+            fonts.serif.find("Noto Serif CJK"),
+        )
+
+    def test_lxgw_asset_present(self) -> None:
+        path = lu.lxgw_wenkai_path()
+        self.assertIsNotNone(path)
+        assert path is not None
+        self.assertTrue(path.is_file())
+        self.assertIn("@font-face", lu.bundled_font_face_css())
+        self.assertIn("LXGW WenKai", lu.bundled_font_face_css())
 
     def test_format_font_stack_quotes_and_generics(self) -> None:
         self.assertEqual(
@@ -46,6 +64,11 @@ class DocFontsTests(unittest.TestCase):
         html = docconvert._html_wrap("<p>x</p>", fonts=lu.DocFonts())
         self.assertIn("text-align:left", html)
         self.assertIn("word-spacing:normal", html)
+        # body rule must close with a single `}` (not `}}`) before pre/code.
+        self.assertIn("letter-spacing:normal;}pre,code,kbd,samp{", html)
+        self.assertNotIn("letter-spacing:normal;}}pre", html)
+        self.assertIn("@font-face", html)
+        self.assertIn("LXGW WenKai", html)
 
     def test_clamp_restores_blank_stacks_and_floors_sizes(self) -> None:
         fonts = lu.DocFonts(
@@ -82,9 +105,32 @@ class DocFontsTests(unittest.TestCase):
             serif="Foo Serif",
             mono="Foo Mono",
         ).clamp()
+        self.assertEqual(fonts.body, "sans")
         self.assertEqual(fonts.body_stack(), "'Foo Sans', 'Last Resort'")
         self.assertEqual(fonts.serif_stack(), "'Foo Serif', 'Last Resort'")
         self.assertEqual(fonts.mono_stack(), "'Foo Mono', 'Last Resort'")
+
+    def test_body_role_selects_stack(self) -> None:
+        base = dict(sans="Foo Sans", serif="Foo Serif", mono="Foo Mono")
+        self.assertEqual(
+            lu.DocFonts(**base, body="sans").clamp().body_stack(), "'Foo Sans'"
+        )
+        self.assertEqual(
+            lu.DocFonts(**base, body="serif").clamp().body_stack(), "'Foo Serif'"
+        )
+        self.assertEqual(
+            lu.DocFonts(**base, body="mono").clamp().body_stack(), "'Foo Mono'"
+        )
+        # Invalid role falls back to sans.
+        self.assertEqual(
+            lu.DocFonts(**base, body="comic").clamp().body,  # type: ignore[arg-type]
+            "sans",
+        )
+        html = docconvert._html_wrap(
+            "<p>x</p>",
+            fonts=lu.DocFonts(**base, body="serif").clamp(),
+        )
+        self.assertIn("body{font-family:'Foo Serif';", html)
 
     def test_html_wrap_uses_fonts(self) -> None:
         html = docconvert._html_wrap(

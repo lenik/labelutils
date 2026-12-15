@@ -14,7 +14,7 @@ from typing import Any, Optional, Sequence, Union
 
 from PIL import Image
 
-from .docfonts import DocFonts
+from .docfonts import DocFonts, bundled_font_face_css
 from .geometry import PageGeometry, RasterBackend, is_continuous_geo, page_box_dots
 from .lengths import DEFAULT_MIN_FILL, DEFAULT_MIN_FONT_PT, MarginsMm, min_scale_for_font
 from .names import DitherName, FitCountArg, FitMode, OrientationName, ScaleName
@@ -163,18 +163,22 @@ def _html_wrap(
         "<!DOCTYPE html><html><head><meta charset='utf-8'/>"
         f"<title>{html.escape(title)}</title>"
         "<style>"
+        f"{bundled_font_face_css()}"
         f"{page_css}"
         "html,body{margin:0;padding:0;}"
         # Left-align + normal tracking: narrow thermal labels look awful with
         # justify / loose word-spacing (and with broken font fallbacks).
         f"body{{font-family:{fnt.body_stack()};font-size:{body_pt:g}pt;"
         f"line-height:{fnt.line_height:g};color:#000;"
-        "text-align:left;word-spacing:normal;letter-spacing:normal;}}"
+        # Plain string (not f-string): a single `}` closes the CSS rule.
+        "text-align:left;word-spacing:normal;letter-spacing:normal;}"
         f"pre,code,kbd,samp{{font-family:{fnt.mono_stack()};"
         f"font-size:{fnt.mono_size_pt:g}pt;}}"
         f"blockquote,.serif{{font-family:{fnt.serif_stack()};}}"
         "img{max-width:100%;}"
-        f"h1,h2,h3,h4{{text-align:left;font-weight:bold;}}"
+        # Headings: size hierarchy only. With full_fonts=True, font-weight:bold
+        # pulls a second Noto CJK face from the OTC (~+15MB / seconds).
+        f"h1,h2,h3,h4{{text-align:left;font-weight:normal;}}"
         f"h1{{font-size:{h1_pt:g}pt;margin:0.35em 0 0.2em;}}"
         f"h2{{font-size:{h2_pt:g}pt;margin:0.3em 0 0.15em;}}"
         f"h3{{font-size:{h3_pt:g}pt;margin:0.25em 0 0.1em;}}"
@@ -313,9 +317,29 @@ def _docx_to_html(path: Path, *, fonts: Optional[DocFonts] = None) -> str:
 
 
 def html_to_pdf(html_text: str, pdf_path: Path, *, base_url: Optional[str] = None) -> None:
-    from weasyprint import HTML
+    """Render HTML to PDF via WeasyPrint.
 
-    HTML(string=html_text, base_url=base_url).write_pdf(str(pdf_path))
+    Uses ``full_fonts=True``: label preview PDFs are temporary and deleted
+    immediately, so embedding full faces (often 10–20+ MB) is preferable to
+    spending seconds on CJK subsetting. Quality faces stay in the stack;
+    do not swap them for smaller fallbacks just to shrink the PDF.
+    """
+    from weasyprint import CSS, HTML
+    from weasyprint.text.fonts import FontConfiguration
+
+    font_config = FontConfiguration()
+    # Ensure @font-face rules in the document string are registered even when
+    # WeasyPrint parses stylesheets separately from the HTML string.
+    face_css = bundled_font_face_css()
+    stylesheets = (
+        [CSS(string=face_css, font_config=font_config)] if face_css else None
+    )
+    HTML(string=html_text, base_url=base_url).write_pdf(
+        str(pdf_path),
+        stylesheets=stylesheets,
+        font_config=font_config,
+        full_fonts=True,
+    )
 
 
 def office_to_pdf(path: Path, outdir: Path) -> Path:

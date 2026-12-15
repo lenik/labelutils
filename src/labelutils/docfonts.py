@@ -6,9 +6,16 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Iterable, Sequence
+from pathlib import Path
+from typing import Iterable, Literal, Sequence
 
+from .assetsutil import find_asset
 from .lengths import DEFAULT_DOC_BODY_FONT_PT
+
+# Which stack feeds the document body (``--sans`` / ``-T/--serif`` / ``-m/--monospace``).
+BodyFontRole = Literal["sans", "serif", "mono"]
+BODY_FONT_ROLES: tuple[BodyFontRole, ...] = ("sans", "serif", "mono")
+DEFAULT_BODY_FONT_ROLE: BodyFontRole = "sans"
 
 
 # Latin + CJK family names (joined to CSS at use site via format_font_stack).
@@ -18,6 +25,11 @@ from .lengths import DEFAULT_DOC_BODY_FONT_PT
 # whole document, which blows out Latin word spacing on narrow labels.
 # Prefer faces WeasyPrint embeds cleanly on Linux (Noto/DejaVu/Liberation)
 # before Segoe UI (fontconfig often aliases that to Cantarell VF).
+#
+# Preview/PDF path uses WeasyPrint ``full_fonts=True`` (see ``html_to_pdf``):
+# temporary PDFs are deleted immediately, so embedding full faces beats
+# slow CJK subsetting — do not swap in lower-quality fallback faces for
+# speed.
 DEFAULT_FONT_SANS: tuple[str, ...] = (
     "Noto Sans",
     "DejaVu Sans",
@@ -34,12 +46,19 @@ DEFAULT_FONT_SANS: tuple[str, ...] = (
     "Noto Sans CJK HK",
 )
 
+# Serif CJK: bundled 霞鹜文楷 (LXGW WenKai) from assets/, then system faces.
+LXGW_WENKAI_TTF = "LXGWWenKai-Regular.ttf"
+LXGW_WENKAI_FAMILY = "LXGW WenKai"
+LXGW_WENKAI_FAMILY_ZH = "霞鹜文楷"
+
 DEFAULT_FONT_SERIF: tuple[str, ...] = (
     "Noto Serif",
     "Liberation Serif",
     "Georgia",
     "Times New Roman",
     "Times",
+    LXGW_WENKAI_FAMILY,
+    LXGW_WENKAI_FAMILY_ZH,
     "Noto Serif CJK SC",
     "Noto Serif CJK",
     "Songti SC",
@@ -150,13 +169,36 @@ def _default_mono_css() -> str:
 DEFAULT_FONT_BODY = DEFAULT_FONT_SANS
 
 
+def lxgw_wenkai_path() -> Path | None:
+    """Path to bundled LXGW WenKai Regular, if present under ``assets/``."""
+    return find_asset(LXGW_WENKAI_TTF)
+
+
+def bundled_font_face_css() -> str:
+    """``@font-face`` rules for fonts shipped in ``assets/`` (may be empty)."""
+    path = lxgw_wenkai_path()
+    if path is None:
+        return ""
+    uri = path.resolve().as_uri()
+    # Register both English and Simplified Chinese family names.
+    rules: list[str] = []
+    for family in (LXGW_WENKAI_FAMILY, LXGW_WENKAI_FAMILY_ZH):
+        rules.append(
+            f"@font-face{{font-family:'{family}';src:url('{uri}');"
+            f"font-weight:normal;font-style:normal;}}"
+        )
+    return "".join(rules)
+
+
 @dataclass
 class DocFonts:
     """CSS fonts for docs that do not carry their own typeface settings.
 
-    * ``sans`` — body / UI text (``--font-sans``); empty ⇒ :data:`DEFAULT_FONT_SANS`
-    * ``serif`` — blockquote / ``.serif`` (``--font-serif``)
-    * ``mono`` — ``pre`` / ``code`` (``--font-mono``)
+    * ``body`` — which stack feeds the document body
+      (``--sans`` / ``-T/--serif`` / ``-m/--monospace``; default ``sans``)
+    * ``sans`` — sans stack (``--font-sans``); empty ⇒ :data:`DEFAULT_FONT_SANS`
+    * ``serif`` — serif stack (``--font-serif``); also blockquote / ``.serif``
+    * ``mono`` — mono stack (``--font-mono``); also ``pre`` / ``code``
     * ``family`` — optional fallback appended to all three (``--font-family``)
     """
 
@@ -164,6 +206,7 @@ class DocFonts:
     sans: str = field(default_factory=_default_sans_css)
     serif: str = field(default_factory=_default_serif_css)
     mono: str = field(default_factory=_default_mono_css)
+    body: BodyFontRole = DEFAULT_BODY_FONT_ROLE
     size_pt: float = DEFAULT_DOC_BODY_FONT_PT
     mono_size_pt: float = 9.0
     line_height: float = 1.35
@@ -180,6 +223,13 @@ class DocFonts:
         stacked = format_font_stack(value)
         return stacked or format_font_stack(default)
 
+    @staticmethod
+    def _body_role(value: object) -> BodyFontRole:
+        role = str(value or DEFAULT_BODY_FONT_ROLE).strip().lower()
+        if role in BODY_FONT_ROLES:
+            return role  # type: ignore[return-value]
+        return DEFAULT_BODY_FONT_ROLE
+
     def clamp(self) -> "DocFonts":
         family = self.family
         if not isinstance(family, str):
@@ -191,12 +241,19 @@ class DocFonts:
             sans=self._stack_css(self.sans, DEFAULT_FONT_SANS),
             serif=self._stack_css(self.serif, DEFAULT_FONT_SERIF),
             mono=self._stack_css(self.mono, DEFAULT_FONT_MONO),
+            body=self._body_role(self.body),
             size_pt=max(1.0, float(self.size_pt)),
             mono_size_pt=max(1.0, float(self.mono_size_pt)),
             line_height=max(1.0, float(self.line_height)),
         )
 
     def body_stack(self) -> str:
+        """CSS ``font-family`` for the document body (respects ``body`` role)."""
+        role = self._body_role(self.body)
+        if role == "serif":
+            return format_font_stack(self.serif, self.family)
+        if role == "mono":
+            return format_font_stack(self.mono, self.family)
         return format_font_stack(self.sans, self.family)
 
     def serif_stack(self) -> str:
