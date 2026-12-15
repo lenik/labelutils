@@ -36,13 +36,14 @@ class DocFontsTests(unittest.TestCase):
         self.assertNotIn("迷你简平黑", fonts.sans)
         self.assertNotIn("Color Emoji", fonts.sans)
         self.assertNotIn("Color Emoji", fonts.serif)
-        # Bundled 霞鹜文楷 ahead of Noto Serif CJK in the serif stack.
+        # System 霞鹜文楷 ahead of Noto Serif CJK in the serif stack.
         self.assertLess(
             fonts.serif.find("LXGW WenKai"),
             fonts.serif.find("Noto Serif CJK"),
         )
 
-    def test_lxgw_asset_present(self) -> None:
+    def test_lxgw_system_font_present(self) -> None:
+        """Requires Debian fonts-lxgw-wenkai (or equivalent) installed."""
         path = lu.lxgw_wenkai_path()
         self.assertIsNotNone(path)
         assert path is not None

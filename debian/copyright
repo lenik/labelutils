@@ -7,13 +7,6 @@ Files: *
 Copyright: 2026 Lenik <labelutils@bodz.net>
 License: AGPL-3+
 
-Files: assets/LXGWWenKai-Regular.ttf assets/OFL-LXGWWenKai.txt
-Copyright: 2021-2026 LXGW (https://github.com/lxgw/LxgwWenKai)
-           2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee)
-License: OFL-1.1
-Comment: 霞鹜文楷 / LXGW WenKai — serif CJK face for document preview.
- Bundled from https://github.com/lxgw/LxgwWenKai/releases (v1.530).
-
 License: AGPL-3+
  This program is free software: you can redistribute it and/or modify
  it under the terms of the GNU Affero General Public License as published
@@ -30,13 +23,3 @@ License: AGPL-3+
  .
  The upstream source distribution also states supplemental terms (an
  anti-AI restriction) in addition to the AGPL; see the LICENSE file.
-
-License: OFL-1.1
- This Font Software is licensed under the SIL Open Font License, Version 1.1.
- This license is copied in assets/OFL-LXGWWenKai.txt, and is also available
- with a FAQ at: https://openfontlicense.org
- .
- Permission is hereby granted, free of charge, to any person obtaining a copy
- of the Font Software, to use, study, copy, merge, embed, modify, redistribute,
- and sell modified and unmodified copies of the Font Software, subject to the
- OFL-1.1 conditions (including the Reserved Font Name restriction).

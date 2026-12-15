@@ -7,7 +7,7 @@ pkgdesc="Protocol-agnostic raster pipeline for label printers"
 arch=('any')
 url="https://github.com/lenik/labelutils"
 license=('AGPL-3.0-or-later')
-depends=('python' 'python-pillow')
+depends=('python' 'python-pillow' 'ttf-lxgw-wenkai')
 optdepends=(
   'python-markdown: Markdown documents'
   'python-pymdown-extensions: Markdown extensions'

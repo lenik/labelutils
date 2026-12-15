@@ -9,7 +9,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable, Literal, Sequence
 
-from .assetsutil import find_asset
 from .lengths import DEFAULT_DOC_BODY_FONT_PT
 
 # Which stack feeds the document body (``--sans`` / ``-T/--serif`` / ``-m/--monospace``).
@@ -46,10 +45,15 @@ DEFAULT_FONT_SANS: tuple[str, ...] = (
     "Noto Sans CJK HK",
 )
 
-# Serif CJK: bundled 霞鹜文楷 (LXGW WenKai) from assets/, then system faces.
+# Serif CJK: 霞鹜文楷 (LXGW WenKai) from Debian fonts-lxgw-wenkai, then others.
 LXGW_WENKAI_TTF = "LXGWWenKai-Regular.ttf"
 LXGW_WENKAI_FAMILY = "LXGW WenKai"
 LXGW_WENKAI_FAMILY_ZH = "霞鹜文楷"
+# Debian/Ubuntu: fonts-lxgw-wenkai → /usr/share/fonts/truetype/lxgw-wenkai/
+_LXGW_WENKAI_PATHS: tuple[Path, ...] = (
+    Path("/usr/share/fonts/truetype/lxgw-wenkai") / LXGW_WENKAI_TTF,
+    Path("/usr/local/share/fonts/truetype/lxgw-wenkai") / LXGW_WENKAI_TTF,
+)
 
 DEFAULT_FONT_SERIF: tuple[str, ...] = (
     "Noto Serif",
@@ -170,12 +174,15 @@ DEFAULT_FONT_BODY = DEFAULT_FONT_SANS
 
 
 def lxgw_wenkai_path() -> Path | None:
-    """Path to bundled LXGW WenKai Regular, if present under ``assets/``."""
-    return find_asset(LXGW_WENKAI_TTF)
+    """Path to system LXGW WenKai Regular (``fonts-lxgw-wenkai``), if installed."""
+    for path in _LXGW_WENKAI_PATHS:
+        if path.is_file():
+            return path
+    return None
 
 
 def bundled_font_face_css() -> str:
-    """``@font-face`` rules for fonts shipped in ``assets/`` (may be empty)."""
+    """``@font-face`` rules for system LXGW WenKai (may be empty if missing)."""
     path = lxgw_wenkai_path()
     if path is None:
         return ""

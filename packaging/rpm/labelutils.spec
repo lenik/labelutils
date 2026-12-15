@@ -25,6 +25,7 @@ BuildRequires:  asciidoctor
 
 Requires:       python3
 Requires:       python3-pillow
+Requires:       fonts-lxgw-wenkai
 Recommends:     python3-markdown
 Recommends:     python3-pymdownx
 Recommends:     weasyprint
@@ -63,6 +64,7 @@ meson install -C build --destdir=%{buildroot}
 %{_mandir}/man1/labelutils.1*
 %{_datadir}/doc/%{name}/
 /usr/lib/python3*/site-packages/labelutils/
+/usr/lib/python3*/site-packages/labelutils-*.dist-info/
 
 %changelog
 * Mon Dec 14 2026 Lenik (谢继雷) <labelutils@bodz.net>

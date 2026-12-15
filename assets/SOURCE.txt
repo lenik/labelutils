@@ -1,3 +1,0 @@
-LXGWWenKai-Regular.ttf — 霞鹜文楷 / LXGW WenKai Regular
-Upstream: https://github.com/lxgw/LxgwWenKai/releases/tag/v1.530
-License: SIL Open Font License 1.1 (see OFL-LXGWWenKai.txt)

@@ -2,14 +2,14 @@ labelutils (0.1.5) unstable; urgency=medium
 
   * docconvert: WeasyPrint html_to_pdf uses full_fonts=True — preview PDFs
     are temporary, so skip slow CJK subsetting (large embed OK).
-  * docfonts: keep quality Noto Sans CJK for sans; serif CJK uses bundled
-    霞鹜文楷 (LXGW WenKai) from assets/ (OFL).
+  * docfonts: keep quality Noto Sans CJK for sans; serif CJK uses
+    霞鹜文楷 (LXGW WenKai) from fonts-lxgw-wenkai (system path +
+    @font-face), not a bundled assets/ copy.
+  * packaging: Depends fonts-lxgw-wenkai (RPM/Arch equivalents).
   * docconvert: fix body CSS closing brace (plain-string }} leaked an
     extra }} before pre/code selectors).
   * docconvert: heading font-weight:normal so full_fonts does not
     embed a second Noto CJK Bold face from the OTC.
-  * packaging: install assets/LXGWWenKai-Regular.ttf (+ OFL) into
-    site-packages/labelutils/assets and /usr/share/labelutils/fonts.
   * docfonts: DocFonts.body role (sans|serif|mono) for --sans /
     -T/--serif / -m/--monospace body face selection.
 
