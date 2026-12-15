@@ -1,3 +1,15 @@
+labelutils (0.1.1) unstable; urgency=medium
+
+  * docfonts: drop color-emoji faces from default stacks (WeasyPrint was
+    substituting Amiri Quran Colored for the whole document → huge Latin
+    word gaps); prefer Noto/DejaVu/Liberation before Segoe UI.
+  * docfonts: DEFAULT_FONT_SANS/SERIF/MONO are name tuples; join via
+    format_font_stack() when emitting CSS.
+  * docconvert: body text-align:left with normal word/letter-spacing;
+    tighten heading/paragraph margins for thermal strips.
+
+ -- Lenik (谢继雷) <lenik@bodz.net>  Tue, 15 Dec 2026 11:56:48 +0800
+
 labelutils (0.1.0) unstable; urgency=medium
 
   * Initial release: protocol-agnostic raster pipeline extracted from

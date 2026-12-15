@@ -100,6 +100,7 @@ from .docfonts import (
     DEFAULT_FONT_SANS,
     DEFAULT_FONT_SERIF,
     DocFonts,
+    format_font_stack,
 )
 from .docconvert import (
     DOC_EXTS,
@@ -192,6 +193,7 @@ __all__ = [
     "DEFAULT_FONT_SANS",
     "DEFAULT_FONT_SERIF",
     "DEFAULT_FONT_MONO",
+    "format_font_stack",
     "DEFAULT_FONT_FAMILY",
     "DEFAULT_FONT_BODY",
     "DocFonts",

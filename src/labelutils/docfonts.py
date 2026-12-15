@@ -5,61 +5,165 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from typing import Iterable, Sequence
 
 from .lengths import DEFAULT_DOC_BODY_FONT_PT
 
 
-# Latin + CJK (+ emoji) stacks so md/txt without embedded fonts still render i18n.
-DEFAULT_FONT_SANS = (
-    "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, "
-    "'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', "
-    '"Noto Sans CJK SC", "Noto Sans CJK TC", "Noto Sans CJK JP", '
-    '"Noto Sans CJK KR", "Noto Sans CJK HK"'
+# Latin + CJK family names (joined to CSS at use site via format_font_stack).
+#
+# Do **not** put color-emoji faces (Noto Color Emoji, Apple Color Emoji, …)
+# in these stacks: WeasyPrint then substitutes Amiri Quran Colored for the
+# whole document, which blows out Latin word spacing on narrow labels.
+# Prefer faces WeasyPrint embeds cleanly on Linux (Noto/DejaVu/Liberation)
+# before Segoe UI (fontconfig often aliases that to Cantarell VF).
+DEFAULT_FONT_SANS: tuple[str, ...] = (
+    "Noto Sans",
+    "DejaVu Sans",
+    "Liberation Sans",
+    "Segoe UI",
+    "Tahoma",
+    "Geneva",
+    "Verdana",
+    "sans-serif",
+    "Noto Sans CJK SC",
+    "Noto Sans CJK TC",
+    "Noto Sans CJK JP",
+    "Noto Sans CJK KR",
+    "Noto Sans CJK HK",
 )
 
-DEFAULT_FONT_SERIF = (
-    "Georgia, 'Times New Roman', Times, "
-    "'Noto Serif CJK SC', 'Noto Serif CJK', 'Songti SC', SimSun, "
-    "'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', serif"
+DEFAULT_FONT_SERIF: tuple[str, ...] = (
+    "Noto Serif",
+    "Liberation Serif",
+    "Georgia",
+    "Times New Roman",
+    "Times",
+    "Noto Serif CJK SC",
+    "Noto Serif CJK",
+    "Songti SC",
+    "SimSun",
+    "serif",
 )
 
-DEFAULT_FONT_MONO = (
-    "'PT Mono Regular', 'PT Mono', 'Fira Code Light', 'Fira Code', monospace"
+DEFAULT_FONT_MONO: tuple[str, ...] = (
+    "PT Mono Regular",
+    "PT Mono",
+    "Fira Code Light",
+    "Fira Code",
+    "monospace",
 )
 
 # Optional global fallback appended to sans/serif/mono (--font-family).
 DEFAULT_FONT_FAMILY = ""
 
-# Back-compat alias: older callers treated "family" as the body stack.
-DEFAULT_FONT_BODY = DEFAULT_FONT_SANS
+_CSS_FONT_GENERICS = frozenset(
+    {
+        "serif",
+        "sans-serif",
+        "monospace",
+        "cursive",
+        "fantasy",
+        "system-ui",
+        "ui-serif",
+        "ui-sans-serif",
+        "ui-monospace",
+        "ui-rounded",
+        "emoji",
+        "math",
+        "fangsong",
+    }
+)
 
 
-def _css_font_stack(*parts: str) -> str:
-    """Join CSS font-family fragments; skip empties; keep first occurrence."""
+def _css_family_token(name: str) -> str:
+    """One CSS ``font-family`` item: generics bare, others single-quoted."""
+    fam = (name or "").strip().strip("'\"")
+    if not fam:
+        return ""
+    if fam.lower() in _CSS_FONT_GENERICS:
+        return fam.lower()
+    return f"'{fam}'"
+
+
+def format_font_stack(*parts: str | Sequence[str]) -> str:
+    """Join family names / CSS fragments into a ``font-family`` value.
+
+    Accepts bare names (``\"Noto Sans\"``), generics (``sans-serif``), or
+    already-joined fragments (``\"Foo, Bar\"``). Skips empties; first wins
+    on duplicates.
+    """
     seen: list[str] = []
     for part in parts:
-        frag = (part or "").strip().rstrip(",")
-        if not frag or frag in seen:
+        if part is None:
             continue
-        seen.append(frag)
+        if isinstance(part, str):
+            chunks: Iterable[str] = (part,)
+        else:
+            chunks = part
+        for chunk in chunks:
+            raw = (chunk or "").strip().rstrip(",")
+            if not raw:
+                continue
+            # Already a multi-family CSS fragment from --font-sans / family.
+            if "," in raw:
+                for piece in raw.split(","):
+                    tok = _css_family_token(piece) if _looks_bare_family(piece) else piece.strip()
+                    if tok and tok not in seen:
+                        seen.append(tok)
+                continue
+            tok = _css_family_token(raw) if _looks_bare_family(raw) else raw
+            if tok and tok not in seen:
+                seen.append(tok)
     return ", ".join(seen)
+
+
+def _looks_bare_family(text: str) -> bool:
+    """True if *text* is a single family name, not a pre-quoted CSS token."""
+    s = (text or "").strip()
+    if not s or "," in s:
+        return False
+    if s.startswith(("'", '"')) and s.endswith(("'", '"')):
+        return False
+    return True
+
+
+# Older name used internally / by callers that joined fragments.
+def _css_font_stack(*parts: str | Sequence[str]) -> str:
+    return format_font_stack(*parts)
+
+
+def _default_sans_css() -> str:
+    return format_font_stack(DEFAULT_FONT_SANS)
+
+
+def _default_serif_css() -> str:
+    return format_font_stack(DEFAULT_FONT_SERIF)
+
+
+def _default_mono_css() -> str:
+    return format_font_stack(DEFAULT_FONT_MONO)
+
+
+# Back-compat alias: older callers treated "family" as the body stack.
+DEFAULT_FONT_BODY = DEFAULT_FONT_SANS
 
 
 @dataclass
 class DocFonts:
     """CSS fonts for docs that do not carry their own typeface settings.
 
-    * ``sans`` — body / UI text (``--font-sans``)
+    * ``sans`` — body / UI text (``--font-sans``); empty ⇒ :data:`DEFAULT_FONT_SANS`
     * ``serif`` — blockquote / ``.serif`` (``--font-serif``)
     * ``mono`` — ``pre`` / ``code`` (``--font-mono``)
     * ``family`` — optional fallback appended to all three (``--font-family``)
     """
 
     family: str = DEFAULT_FONT_FAMILY
-    sans: str = DEFAULT_FONT_SANS
-    serif: str = DEFAULT_FONT_SERIF
-    mono: str = DEFAULT_FONT_MONO
+    sans: str = field(default_factory=_default_sans_css)
+    serif: str = field(default_factory=_default_serif_css)
+    mono: str = field(default_factory=_default_mono_css)
     size_pt: float = DEFAULT_DOC_BODY_FONT_PT
     mono_size_pt: float = 9.0
     line_height: float = 1.35
@@ -67,19 +171,19 @@ class DocFonts:
     def clamp(self) -> "DocFonts":
         return DocFonts(
             family=(self.family or "").strip(),
-            sans=(self.sans or DEFAULT_FONT_SANS).strip() or DEFAULT_FONT_SANS,
-            serif=(self.serif or DEFAULT_FONT_SERIF).strip() or DEFAULT_FONT_SERIF,
-            mono=(self.mono or DEFAULT_FONT_MONO).strip() or DEFAULT_FONT_MONO,
+            sans=(self.sans or "").strip() or format_font_stack(DEFAULT_FONT_SANS),
+            serif=(self.serif or "").strip() or format_font_stack(DEFAULT_FONT_SERIF),
+            mono=(self.mono or "").strip() or format_font_stack(DEFAULT_FONT_MONO),
             size_pt=max(1.0, float(self.size_pt)),
             mono_size_pt=max(1.0, float(self.mono_size_pt)),
             line_height=max(1.0, float(self.line_height)),
         )
 
     def body_stack(self) -> str:
-        return _css_font_stack(self.sans, self.family)
+        return format_font_stack(self.sans, self.family)
 
     def serif_stack(self) -> str:
-        return _css_font_stack(self.serif, self.family)
+        return format_font_stack(self.serif, self.family)
 
     def mono_stack(self) -> str:
-        return _css_font_stack(self.mono, self.family)
+        return format_font_stack(self.mono, self.family)

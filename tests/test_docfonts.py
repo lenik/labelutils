@@ -14,6 +14,9 @@ from labelutils import docconvert
 class DocFontsTests(unittest.TestCase):
     def test_defaults_have_cjk_fallbacks(self) -> None:
         fonts = lu.DocFonts()
+        self.assertEqual(
+            fonts.sans, lu.format_font_stack(lu.DEFAULT_FONT_SANS)
+        )
         self.assertIn("Noto Sans CJK SC", fonts.sans)
         self.assertIn("Noto Serif CJK", fonts.serif)
         self.assertIn("Fira Code", fonts.mono)
@@ -21,6 +24,28 @@ class DocFontsTests(unittest.TestCase):
         self.assertEqual(fonts.size_pt, lu.DEFAULT_DOC_BODY_FONT_PT)
         self.assertIn("Noto Sans CJK SC", fonts.body_stack())
         self.assertIn("Fira Code", fonts.mono_stack())
+        # Reliable WeasyPrint faces first; no color-emoji (triggers Amiri).
+        self.assertTrue(isinstance(lu.DEFAULT_FONT_SANS, tuple))
+        self.assertEqual(lu.DEFAULT_FONT_SANS[0], "Noto Sans")
+        self.assertTrue(fonts.sans.strip().startswith("'Noto Sans'"))
+        self.assertLess(fonts.sans.find("Noto Sans"), fonts.sans.find("Segoe UI"))
+        self.assertNotIn("Color Emoji", fonts.sans)
+        self.assertNotIn("Color Emoji", fonts.serif)
+
+    def test_format_font_stack_quotes_and_generics(self) -> None:
+        self.assertEqual(
+            lu.format_font_stack("Noto Sans", "sans-serif"),
+            "'Noto Sans', sans-serif",
+        )
+        self.assertEqual(
+            lu.format_font_stack(["DejaVu Sans", "monospace"]),
+            "'DejaVu Sans', monospace",
+        )
+
+    def test_html_wrap_left_aligns_body(self) -> None:
+        html = docconvert._html_wrap("<p>x</p>", fonts=lu.DocFonts())
+        self.assertIn("text-align:left", html)
+        self.assertIn("word-spacing:normal", html)
 
     def test_clamp_restores_blank_stacks_and_floors_sizes(self) -> None:
         fonts = lu.DocFonts(
@@ -32,9 +57,9 @@ class DocFontsTests(unittest.TestCase):
             line_height=0.2,
         ).clamp()
         self.assertEqual(fonts.family, "")
-        self.assertEqual(fonts.sans, lu.DEFAULT_FONT_SANS)
-        self.assertEqual(fonts.serif, lu.DEFAULT_FONT_SERIF)
-        self.assertEqual(fonts.mono, lu.DEFAULT_FONT_MONO)
+        self.assertEqual(fonts.sans, lu.format_font_stack(lu.DEFAULT_FONT_SANS))
+        self.assertEqual(fonts.serif, lu.format_font_stack(lu.DEFAULT_FONT_SERIF))
+        self.assertEqual(fonts.mono, lu.format_font_stack(lu.DEFAULT_FONT_MONO))
         self.assertEqual(fonts.size_pt, 1.0)
         self.assertEqual(fonts.line_height, 1.0)
 
@@ -45,9 +70,9 @@ class DocFontsTests(unittest.TestCase):
             serif="Foo Serif",
             mono="Foo Mono",
         ).clamp()
-        self.assertEqual(fonts.body_stack(), "Foo Sans, Last Resort")
-        self.assertEqual(fonts.serif_stack(), "Foo Serif, Last Resort")
-        self.assertEqual(fonts.mono_stack(), "Foo Mono, Last Resort")
+        self.assertEqual(fonts.body_stack(), "'Foo Sans', 'Last Resort'")
+        self.assertEqual(fonts.serif_stack(), "'Foo Serif', 'Last Resort'")
+        self.assertEqual(fonts.mono_stack(), "'Foo Mono', 'Last Resort'")
 
     def test_html_wrap_uses_fonts(self) -> None:
         html = docconvert._html_wrap(
@@ -63,9 +88,9 @@ class DocFontsTests(unittest.TestCase):
                 line_height=1.5,
             ),
         )
-        self.assertIn("font-family:Foo Sans, Fallback", html)
-        self.assertIn("font-family:Foo Mono, Fallback", html)
-        self.assertIn("font-family:Foo Serif, Fallback", html)
+        self.assertIn("font-family:'Foo Sans', 'Fallback'", html)
+        self.assertIn("font-family:'Foo Mono', 'Fallback'", html)
+        self.assertIn("font-family:'Foo Serif', 'Fallback'", html)
         self.assertIn("font-size:8pt", html)
         self.assertIn("line-height:1.5", html)
         self.assertIn("size:60mm 60mm", html)
